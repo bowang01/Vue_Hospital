@@ -61,7 +61,12 @@
             <el-form :model="orderForm" ref="orderForm" :rules="orderRules">
                 <el-form-item label="Time Slot" label-width="150px" prop="oTime">
                     <el-select v-model="orderForm.oTime" placeholder="Please select" no-data-text="Doctor is off duty, please try tomorrow">
-                        <el-option v-for="time in times" :key="time" :label="time" :value="time">
+                        <el-option
+                            v-for="time in times"
+                            :key="time.value"
+                            :label="time.label"
+                            :value="time.value"
+                        >
                         </el-option>
                     </el-select>
                 </el-form-item>
@@ -134,35 +139,29 @@ export default {
                         date.getMonth() === today.getMonth() &&
                         date.getDate() === today.getDate();
                     var array = [];
+                    const pushSlot = (slot, left) => {
+                        array.push({
+                            value: slot,
+                            label: slot + "    Left " + left,
+                        });
+                    };
                     if (!this.isTimeAfterTarget("09:30") || !isToday) {
-                        array.push(
-                            "08:30-09:30  " + "   Left " + res.data.data.eTOn
-                        );
+                        pushSlot("08:30-09:30", res.data.data.eTOn);
                     }
                     if (!this.isTimeAfterTarget("10:30") || !isToday) {
-                        array.push(
-                            "09:30-10:30  " + "   Left " + res.data.data.nTOt
-                        );
+                        pushSlot("09:30-10:30", res.data.data.nTOt);
                     }
                     if (!this.isTimeAfterTarget("11:30") || !isToday) {
-                        array.push(
-                            "10:30-11:30  " + "   Left " + res.data.data.tTOe
-                        );
+                        pushSlot("10:30-11:30", res.data.data.tTOe);
                     }
                     if (!this.isTimeAfterTarget("15:30") || !isToday) {
-                        array.push(
-                            "14:30-15:30  " + "   Left " + res.data.data.fTOf
-                        );
+                        pushSlot("14:30-15:30", res.data.data.fTOf);
                     }
                     if (!this.isTimeAfterTarget("16:30") || !isToday) {
-                        array.push(
-                            "15:30-16:30  " + "   Left " + res.data.data.fTOs
-                        );
+                        pushSlot("15:30-16:30", res.data.data.fTOs);
                     }
                     if (!this.isTimeAfterTarget("17:30") || !isToday) {
-                        array.push(
-                            "16:30-17:30  " + "   Left " + res.data.data.sTOs
-                        );
+                        pushSlot("16:30-17:30", res.data.data.sTOs);
                     }
                     this.times = array;
                 }).catch((e) => {
