@@ -2,6 +2,9 @@
     <div class="login-index" :style="backgroundDiv">
         <div class="login-mask"></div>
         <div class="mid-index">
+            <router-link to="/" class="login-home">
+                <i class="el-icon-back" aria-hidden="true"></i> Back to home
+            </router-link>
             <div class="login-title">
                 <i class="iconfont icon-r-love"></i>
                 <div>
@@ -30,7 +33,7 @@
                 </el-form-item>
 
                 <el-form-item class="btns">
-                    <el-button type="primary" class="login-btn" @click="submitLoginForm('ruleForm')">
+                    <el-button type="primary" class="login-btn" :loading="signingIn" @click="submitLoginForm('ruleForm')">
                         Login</el-button>
                     <el-button class="login-btn" @click="registerFormVisible = true">
                         Register</el-button>
@@ -81,7 +84,7 @@
 
 <script>
 import request from "@/utils/request.js";
-import { setToken } from "@/utils/storage.js";
+import { signIn } from "@/utils/signIn.js";
 
 
 export default {
@@ -114,6 +117,7 @@ export default {
                 backgroundRepeat: "no-repeat",
                 backgroundSize: "100% 100%",
             },
+            signingIn: false,
             loginForm: {
                 id: "",
                 password: "",
@@ -263,131 +267,22 @@ export default {
                 }
             });
         },
-        // Submit form
         submitLoginForm(formName) {
+            if (this.signingIn) return;
             if (!/^\d+$/.test(this.loginForm.id)) {
                 this.$message.error("Account must be digits only");
                 return;
             }
-            this.$refs[formName].validate((valid) => {
-                if (valid) {
-                    if (this.role === "Admin") {
-                        var params = new URLSearchParams();
-                        params.append("aId", this.loginForm.id);
-                        params.append("aPassword", this.loginForm.password);
-
-                        request
-                            .post("hospital/admin/login", params)
-                            .then((res) => {
-                                console.log(res);
-                                if (res.data.status != 200)
-                                    return this.$message.error(
-                                        "Incorrect username or password"
-                                    );
-                                setToken(res.data.data.token);
-                                this.$router.push("/adminLayout");
-                            })
-                            .catch((e) => {
-                                console.log(e);
-                                if (
-                                    e.response == undefined ||
-                                    e.response.data == undefined
-                                ) {
-                                    this.$message({
-                                        showClose: true,
-                                        message: e,
-                                        type: "error",
-                                        duration: 5000,
-                                    });
-                                } else {
-                                    this.$message({
-                                        showClose: true,
-                                        message: e.response.data,
-                                        type: "error",
-                                        duration: 5000,
-                                    });
-                                }
-                            });
-                    }
-                    if (this.role === "Doctor") {
-                        var params1 = new URLSearchParams();
-                        params1.append("dId", this.loginForm.id);
-                        params1.append("dPassword", this.loginForm.password);
-
-                        request
-                            .post("hospital/doctor/login", params1)
-                            .then((res) => {
-                                console.log(res);
-                                if (res.data.status != 200)
-                                    return this.$message.error(
-                                        "Incorrect username or password"
-                                    );
-                                setToken(res.data.data.token);
-                                this.$router.push("/doctorLayout");
-                            })
-                            .catch((e) => {
-                                console.log(e);
-                                if (
-                                    e.response == undefined ||
-                                    e.response.data == undefined
-                                ) {
-                                    this.$message({
-                                        showClose: true,
-                                        message: e,
-                                        type: "error",
-                                        duration: 5000,
-                                    });
-                                } else {
-                                    this.$message({
-                                        showClose: true,
-                                        message: e.response.data,
-                                        type: "error",
-                                        duration: 5000,
-                                    });
-                                }
-                            });
-                    }
-                    if (this.role === "Patient") {
-                        var params2 = new URLSearchParams();
-                        params2.append("pId", this.loginForm.id);
-                        params2.append("pPassword", this.loginForm.password);
-
-                        request
-                            .post("hospital/patient/login", params2)
-                            .then((res) => {
-                                console.log(res);
-                                if (res.data.status != 200)
-                                    return this.$message.error(
-                                        "Incorrect username or password"
-                                    );
-                                setToken(res.data.data.token);
-                                this.$router.push("/patientLayout");
-                            })
-                            .catch((e) => {
-                                console.log(e);
-                                if (
-                                    e.response == undefined ||
-                                    e.response.data == undefined
-                                ) {
-                                    this.$message({
-                                        showClose: true,
-                                        message: e,
-                                        type: "error",
-                                        duration: 5000,
-                                    });
-                                } else {
-                                    this.$message({
-                                        showClose: true,
-                                        message: e.response.data,
-                                        type: "error",
-                                        duration: 5000,
-                                    });
-                                }
-                            });
-                    }
-                } else {
-                    console.log("error submit!!");
-                    return false;
+            this.$refs[formName].validate(async (valid) => {
+                if (!valid) return;
+                this.signingIn = true;
+                try {
+                    const destination = await signIn(this.role, this.loginForm.id, this.loginForm.password);
+                    if (this.$route.path === "/login") this.$router.push(destination);
+                } catch (error) {
+                    this.$message.error(error.message || "Unable to sign in");
+                } finally {
+                    this.signingIn = false;
                 }
             });
         },
@@ -419,7 +314,7 @@ export default {
 }
 
 .mid-index {
-    width: 440px;
+    width: min(440px, calc(100% - 32px));
     background: rgba(255, 255, 255, 0.96);
     position: absolute;
     left: 50%;
@@ -429,6 +324,21 @@ export default {
     padding: 36px 32px 28px;
     border-radius: 20px;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+.login-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 22px;
+    color: #0f766e;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-home:hover {
+    text-decoration: underline;
 }
 
 .login-title {

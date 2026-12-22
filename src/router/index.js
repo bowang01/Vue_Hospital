@@ -6,6 +6,7 @@ import 'element-ui/lib/theme-chalk/index.css';
 import "@/utils/initialize";
 import "@/assets/css/global.css";
 import Login from "@/views/Login.vue";
+import PublicSite from "@/views/PublicSite.vue";
 import Admin from "@/views/Admin.vue";
 import Doctor from "@/views/Doctor.vue";
 import Patient from "@/views/Patient.vue";
@@ -43,9 +44,13 @@ Vue.use(VueRouter);
 
 const routes = [
   {
-    path: "*",
-    redirect:"/login"
-
+    path: "/",
+    component: PublicSite
+  },
+  {
+    path: "/demo",
+    component: PublicSite,
+    props: { demo: true }
   },
   {
     path: "/login",
@@ -229,6 +234,10 @@ const routes = [
 }
     ],
 
+  },
+  {
+    path: "*",
+    redirect: "/"
   }
 ];
 
