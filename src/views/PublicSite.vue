@@ -75,7 +75,7 @@ const roles = [
     {
         name: "Doctor",
         title: "Doctor",
-        id: "1000",
+        id: "91000",
         icon: "el-icon-first-aid-kit",
         tint: "blue",
         summary: "Review your appointments, document consultations, order tests, prescribe medication and manage admissions."
@@ -83,7 +83,7 @@ const roles = [
     {
         name: "Patient",
         title: "Patient",
-        id: "2000",
+        id: "92000",
         icon: "el-icon-user",
         tint: "peach",
         summary: "Book a visit by department, review appointments and bed stays, download visit reports and pay outstanding fees."
