@@ -123,7 +123,7 @@ Password for all of these is `123456`.
 
 | Role | Account ID | Name |
 | ---- | ---------- | ---- |
-| Admin | `22401717` | Sarah Mitchell |
+| Admin | `22401990` | Demo Administrator |
 | Doctor | `1000` | James Wilson |
 | Patient | `2000` | Liam Thompson |
 

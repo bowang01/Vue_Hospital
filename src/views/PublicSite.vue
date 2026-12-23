@@ -48,10 +48,6 @@
                     <span class="role-icon" :class="role.tint"><i :class="role.icon" aria-hidden="true"></i></span>
                     <h2>{{ role.title }}</h2>
                     <p>{{ role.summary }}</p>
-                    <dl class="demo-credentials">
-                        <div><dt>Account ID</dt><dd>{{ role.id }}</dd></div>
-                        <div><dt>Password</dt><dd>{{ demoPassword }}</dd></div>
-                    </dl>
                     <button type="button" class="site-button" :disabled="Boolean(signingIn)" @click="openDemo(role)">
                         {{ signingIn === role.name ? "Signing in…" : "Continue as " + role.name }}
                         <i class="el-icon-right" aria-hidden="true"></i>
@@ -71,7 +67,7 @@ const roles = [
     {
         name: "Admin",
         title: "Administrator",
-        id: "22401717",
+        id: "22401990",
         icon: "el-icon-s-grid",
         tint: "mint",
         summary: "Manage staff and patient records, doctor rosters, beds, pharmacy stock and exam catalogues. Track activity on the dashboard."
@@ -243,11 +239,7 @@ h1, .workspaces h2 {
 .demo-heading p { max-width: 550px; margin-top: 14px; }
 .demo-card { display: flex; flex-direction: column; align-items: flex-start; }
 .demo-card p { flex: 1; }
-.demo-credentials { width: 100%; margin-block: 22px 18px; padding: 12px 14px; border-radius: 8px; background: #f3f6f1; }
-.demo-credentials div { display: flex; justify-content: space-between; gap: 8px; padding-block: 4px; font-size: 14px; }
-.demo-credentials dt { color: var(--muted); }
-.demo-credentials dd { font-family: Consolas, monospace; font-weight: 700; }
-.demo-card button { width: 100%; }
+.demo-card button { width: 100%; margin-top: 22px; }
 .demo-error { margin-top: 18px; color: #9f2436; }
 
 @media (max-width: 820px) {
